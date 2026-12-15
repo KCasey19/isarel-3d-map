@@ -13,7 +13,7 @@ Explore the terrain of Israel, the West Bank, the Gaza Strip, the Golan Heights,
 | Zoom | Scroll at the cursor, pinch, or use the zoom buttons | + and − |
 | Restore the initial view | Fit map | Home or 0 |
 
-The compass restores north at the top. The camera stays outside the terrain at eye level. Elevation starts at 9× to make ridges and valleys easier to see. Set **Terrain height** to 1× for true proportions.
+The compass restores north at the top. The camera stays outside the terrain at eye level. The viewer and exports use the same vertical and horizontal scale (1×).
 
 Use **Export** to save a transparent PNG, textured GLB, printable STL or standalone HTML. The viewer and PNG have soft edges. GLB and STL files include a solid base.
 
