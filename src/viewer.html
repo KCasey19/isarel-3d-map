@@ -225,6 +225,9 @@ html:not([lang=en]) .kicker{letter-spacing:normal}
 @media(max-width:729px){.topbar{width:min(340px,calc(100% - 148px))}.input-wrap{gap:6px;padding:0 10px}.find{flex:1}.actions{gap:7px}}
 @media(max-width:420px){html:not([lang=en]) .map-tools .eye{width:40px;padding:0}html:not([lang=en]) .eye span{display:none}}
 @media(max-height:540px) and (min-width:730px){.actions{top:10px;right:10px}.locale{height:36px}}
+.coverage{width:auto;max-width:142px}
+@media(max-width:520px){.map-tools .eye{padding:0;width:42px}.map-tools .eye span{display:none}}
+@media(min-width:730px) and (max-width:1000px){.topbar{width:290px}}
 </style>
 </head>
 <body>
@@ -244,6 +247,13 @@ html:not([lang=en]) .kicker{letter-spacing:normal}
  <div class="actions"><label class="locale">[[languages]]<select class="language" aria-label="Language">
   <option value="en" lang="en">English</option><option value="he" lang="he">עברית</option>
   <option value="ar" lang="ar">العربية</option><option value="zh-Hant" lang="zh-Hant">繁體中文</option><option value="ja" lang="ja">日本語</option>
+  <option value="es" lang="es">Español</option>
+  <option value="fr" lang="fr">Français</option>
+  <option value="de" lang="de">Deutsch</option>
+  <option value="pt" lang="pt">Português</option>
+  <option value="ru" lang="ru">Русский</option>
+  <option value="ko" lang="ko">한국어</option>
+  <option value="zh-Hans" lang="zh-Hans">简体中文</option>
  </select></label>
  <button class="export" aria-haspopup="dialog" aria-label="Export map">[[download]] <span>Export</span></button>
  </div>

@@ -6,7 +6,7 @@ Explore the terrain of Israel, the West Bank, the Gaza Strip, the Golan Heights,
 
 ## Controls
 
-Use the language menu next to **Export** to switch between English, עברית (Hebrew), العربية (Arabic), 繁體中文 (Traditional Chinese) and 日本語 (Japanese). The map remembers your choice in this browser. Search accepts place names in all five languages, including when offline.
+Use the language menu next to **Export** to choose English, Hebrew, Arabic, Traditional Chinese, Japanese, Spanish, French, German, Portuguese, Russian, Korean or Simplified Chinese. Your browser remembers the selection. Search accepts place names in all 12 languages, even offline.
 
 | Action | Mouse or touch | Keyboard |
 | --- | --- | --- |
