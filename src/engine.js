@@ -437,14 +437,14 @@ function annotate(t,dp){
   ctx.beginPath();ctx.moveTo(6,h-11);ctx.lineTo(6,h-6);ctx.lineTo(6+step*k,h-6);ctx.lineTo(6+step*k,h-11);
   for(const paint of [halo,fb]){
    ctx.strokeStyle=paint;ctx.lineWidth=paint===halo?3.5:1.3;ctx.stroke();
-   if(paint===halo)ctx.strokeText(step+' km',6,h-19);
-   else{ctx.fillStyle=fb;ctx.fillText(step+' km',6,h-19)}
+   if(paint===halo)ctx.strokeText(step+' '+tr('km'),6,h-19);
+   else{ctx.fillStyle=fb;ctx.fillText(step+' '+tr('km'),6,h-19)}
   }
   ctx.restore()}boxes.push([0,0,53,58],[0,h-30,step*k+10,h]);
  }else{
   q('.rule').hidden=t.tilt>68;
-  q('.bar').style.width=step*k+'px';q('.distance').textContent=step+' km';
-  for(const el of root.querySelectorAll('.map-tools,.bearing,.topbar,.settings,.export,.quick,.about,.rule,.hint,.map-controls')){
+  q('.bar').style.width=step*k+'px';q('.distance').textContent=step+' '+tr('km');
+  for(const el of root.querySelectorAll('.map-tools,.bearing,.topbar,.settings,.actions,.quick,.about,.rule,.hint,.map-controls')){
    const b=el.getBoundingClientRect();
    if(b.width&&b.height)boxes.push([b.left-4,b.top-4,b.right+4,b.bottom+4]);
   }
@@ -471,7 +471,7 @@ function annotate(t,dp){
   const fs=embedded?Math.max(11,baseSize*(tight?.75:.88)+(isActive?2:0)):clamp((tight?11.5:w<1110?12.5:13.5)+(isActive?2:major?1:country?.5:-.5),11,16);
   const style=(water?'italic ':'')+(embedded?'500 ':(country||major||isActive?'700 ':'600 '))+fs+'px '+fontFamily;
   ctx.font=style;
-  let label=country?name.toUpperCase().split('').join(' '):name;
+  let label=country&&!locale?name.toUpperCase().split('').join(' '):placeName(name);
   if(tight&&name==='Mediterranean Sea'&&!isActive)continue;
   const width=ctx.measureText(label).width;
   const left=preferLeft.has(name),margin=isActive?10:7,dy=fs+2;
@@ -493,7 +493,7 @@ function annotate(t,dp){
    break;
   }
  }
- ctx.textAlign='left';
+ ctx.textAlign='left';ctx.direction=document.documentElement.dir;
  for(const a of marks){
   const {px,py,lx,ly,style,point,water,isActive,width,label,fs,major,country,kind}=a;
   ctx.font=style;ctx.globalAlpha=a.opacity;
@@ -548,9 +548,9 @@ function render(){
   const header=q('header');
   const bearing=q('.bearing'),angle=wrap(t.yaw);
   bearing.querySelector('.needle').style.transform='rotate('+angle+'deg)';
-  bearing.setAttribute('aria-label','Reset north. Current heading '+(Math.round(-angle)+360)%360+' degrees');
+  bearing.setAttribute('aria-label',tr('north')+' · '+(Math.round(-angle)+360)%360+'°');
   header.hidden=Math.abs(state.zoom-1)>.04||state.tilt>52||t.w<2*(q('.topbar').getBoundingClientRect().right-5)+t.k*t.span+2*Math.abs(state.dx*t.k);
-  const title=state.coverage?'Israel':'Israel & Jordan';
+  const title=state.coverage?placeName('Israel'):tr('region');
   if(q('h1').textContent!==title)q('h1').textContent=title;
   q('.coverage').value=state.coverage;
   altitude.style.setProperty('--pct',(state.ex-1)*100/21+'%');
@@ -560,10 +560,10 @@ function render(){
  q('.tilt').style.setProperty('--pct',state.tilt/90*100+'%');
  q('.eye').setAttribute('aria-pressed',String(state.tilt===90));
  q('.view-toggle').textContent=state.tilt<.01?'3D':'2D';
- q('.view-toggle').setAttribute('aria-label',state.tilt<.01?'Switch to 3D':'Switch to 2D');
+ q('.view-toggle').setAttribute('aria-label',tr('view'));
  q('.places').checked=state.labels;
  if(altitude){altitude.value=state.ex;factor.textContent=state.ex+'×';
- altitude.setAttribute('aria-valuetext',state.ex===1?'True scale':state.ex+' times')}
+ altitude.setAttribute('aria-valuetext',state.ex===1?tr('trueScale'):state.ex+'×')}
  q('.less').disabled=state.zoom<=.7;q('.more').disabled=state.zoom>=12;
  annotate(t,dp);
 }
@@ -754,6 +754,8 @@ async function init(){
  if(!embedded)studio();
  render();q('.loading').hidden=true;
 }
-init().catch(err=>{console.error(err);q('.loading').hidden=false;q('.loading').textContent='This map needs a recent browser. Try opening it in Chrome, Firefox or Safari.'});
+/*__LANGUAGE__*/
+setupLanguage();
+init().catch(err=>{console.error(err);q('.loading').hidden=false;q('.loading').textContent=tr('error')});
 /*__STUDIO__*/
 })();

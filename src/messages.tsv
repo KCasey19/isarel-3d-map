@@ -1,0 +1,52 @@
+key	en	he	ar	zh-Hant	ja
+language	Language	שפה	اللغة	語言	言語
+region	Israel & Jordan	ישראל וירדן	إسرائيل والأردن	以色列與約旦	イスラエルとヨルダン
+terrain	Terrain map	מפת תבליט	خريطة التضاريس	地形圖	地形図
+search	Highlight a place	חיפוש מקום	البحث عن مكان	搜尋地點	場所を検索
+clear	Clear search	ניקוי החיפוש	مسح البحث	清除搜尋	検索をクリア
+empty	No matching place on this map.	לא נמצא מקום מתאים במפה.	لم يتم العثور على مكان مطابق.	地圖上沒有相符的地點。	該当する場所がありません。
+export	Export	ייצוא	تصدير	匯出	書き出す
+file	Export map	ייצוא מפה	تصدير الخريطة	匯出地圖	地図の書き出し
+north	Reset north	הצפון למעלה	توجيه الشمال للأعلى	將北方朝上	北を上に戻す
+eye	Eye level	גובה העיניים	مستوى العين	平視	水平視点
+view	Switch between 2D and 3D	מעבר בין דו־ממד לתלת־ממד	التبديل بين العرض الثنائي والثلاثي الأبعاد	切換平面與立體視圖	平面と立体を切り替え
+more	Zoom in	הגדלה	تكبير	放大	拡大
+less	Zoom out	הקטנה	تصغير	縮小	縮小
+fit	Fit map	מפה מלאה	عرض الكل	顯示全圖	全体表示
+settings	Map settings	הגדרות מפה	إعدادات الخريطة	地圖設定	地図の設定
+area	Map area	אזור המפה	المنطقة	地圖範圍	表示範囲
+all	Full region	כל האזור	المنطقة كاملة	完整區域	全域
+cut	Original cutout	החיתוך המקורי	القص الأصلي	原始裁切	元の切り抜き
+only	Israel only	ישראל בלבד	إسرائيل فقط	僅以色列	イスラエルのみ
+tilt	Tilt	הטיה	الميل	傾斜角度	傾き
+height	Terrain height	גובה התבליט	ارتفاع التضاريس	地形高度	地形の高さ
+names	Place names	שמות מקומות	أسماء الأماكن	地名	地名
+info	Map details	פרטי המפה	تفاصيل الخريطة	地圖資訊	地図の詳細
+drag	Drag to tilt	גרירה להטיה	اسحب للإمالة	上下拖曳調整傾角	上下にドラッグで傾ける
+turn	Drag to rotate	גרירה לסיבוב	اسحب للتدوير	左右拖曳旋轉	左右にドラッグで回転
+wheel	Scroll to zoom at cursor	גלילה לשינוי קנה המידה במיקום הסמן	مرّر للتكبير عند المؤشر	滾動滑鼠以游標為中心縮放	カーソル位置でスクロールして拡大・縮小
+close	Close	סגירה	إغلاق	關閉	閉じる
+glb	3D model · GLB	מודל תלת־ממדי · GLB	نموذج ثلاثي الأبعاد · GLB	3D 模型 · GLB	3D モデル · GLB
+glbNote	Textured relief for Blender and 3D viewers	תבליט עם מרקם לבלנדר ולצופי תלת־ממד	تضاريس مكسوة بالصور لبرنامج Blender وعارضات النماذج	適用於 Blender 和 3D 檢視器的貼圖地形	Blender などで開けるテクスチャ付き地形
+stl	3D print · STL	הדפסת תלת־ממד · STL	طباعة ثلاثية الأبعاد · STL	3D 列印 · STL	3D プリント · STL
+stlNote	Solid relief, 180 mm north to south	תבליט מוצק באורך 180 מ״מ מצפון לדרום	مجسم صلب بطول 180 مم من الشمال إلى الجنوب	實心地形模型，南北長 180 毫米	南北 180 mm の立体地形模型
+png	Map image · PNG	תמונת מפה · PNG	صورة الخريطة · PNG	地圖影像 · PNG	地図画像 · PNG
+pngNote	Current view with a transparent background	התצוגה הנוכחית עם רקע שקוף	العرض الحالي بخلفية شفافة	目前視圖，背景透明	現在の表示を透明な背景で保存
+html	Offline map · HTML	מפה לא מקוונת · HTML	خريطة دون اتصال · HTML	離線地圖 · HTML	オフライン地図 · HTML
+htmlNote	Interactive viewer with all export options	מפה אינטראקטיבית עם כל אפשרויות הייצוא	خريطة تفاعلية بجميع خيارات التصدير	互動式地圖，含所有匯出選項	すべての書き出し機能を含む地図
+preparing	Preparing download…	מכין להורדה…	جارٍ إعداد التنزيل…	正在準備下載…	ダウンロードを準備中…
+ready	Download prepared	ההורדה מוכנה	التنزيل جاهز	下載已就緒	ダウンロードの準備ができました
+failed	Export failed. Try again.	הייצוא נכשל. נסו שוב.	تعذر التصدير. حاول مرة أخرى.	匯出失敗，請再試一次。	書き出せませんでした。再試行してください。
+km	km	ק״מ	كم	公里	km
+trueScale	True scale	קנה מידה אמיתי	المقياس الحقيقي	實際比例	実際の縮尺
+loading	Loading terrain…	טוען תבליט…	جارٍ تحميل التضاريس…	正在載入地形…	地形を読み込み中…
+error	Try a recent version of Chrome, Firefox or Safari.	נסו גרסה עדכנית של Chrome, Firefox או Safari.	جرّب إصدارًا حديثًا من Chrome أو Firefox أو Safari.	請使用新版 Chrome、Firefox 或 Safari。	最新版の Chrome、Firefox、Safari をお試しください。
+guide	Drag up to lower the view, down for overhead and sideways to rotate. Scroll or pinch to zoom. Tap the compass to face north.	גררו מעלה להנמכת המבט, מטה למבט מלמעלה ולצדדים לסיבוב. גללו או צבטו לשינוי קנה המידה. לחצו על המצפן להצפנה.	اسحب لأعلى لخفض زاوية النظر ولأسفل للرؤية من فوق وجانبيًا للتدوير. مرّر أو باعد بين إصبعيك للتكبير. اضغط على البوصلة للاتجاه شمالًا.	向上拖曳降低視角，向下拖曳俯瞰，左右拖曳旋轉。用滾輪或雙指縮放，點選指南針讓北方朝上。	上にドラッグすると視点が下がり、下にドラッグすると上空から見渡せます。左右で回転し、スクロールやピンチで拡大・縮小します。コンパスで北を上に戻せます。
+profile	Eye level sets the tilt to 90° outside the map. Labels fade near the horizon and scale varies with distance.	בגובה העיניים ההטיה היא 90° מחוץ למפה. השמות דוהים סמוך לאופק וקנה המידה משתנה עם המרחק.	عند مستوى العين تكون الزاوية 90° من خارج الخريطة. تتلاشى الأسماء قرب الأفق ويتغير المقياس مع المسافة.	平視模式從地圖外以 90° 觀看。接近水平時地名會淡出，比例尺隨距離變化。	水平視点では地図の外側から傾き 90° で眺めます。水平に近づくと地名が消え、距離に応じて縮尺が変わります。
+lookup	Search highlights a place in the full region. Fit map resets the view.	החיפוש מסמן מקום במפת האזור המלאה. מפה מלאה מאפסת את התצוגה.	يبرز البحث المكان في خريطة المنطقة كاملة. اضغط على عرض الكل لاستعادة الوضع الأولي.	搜尋會在完整區域標示地點。選擇「顯示全圖」即可重設視角。	検索した場所を全域地図に表示します。「全体表示」で元の視点に戻ります。
+relief	Terrain height starts at 7×. Choose 1× for true proportions. PNG preserves soft edges. GLB and STL include a solid base.	גובה התבליט מתחיל בפי 7. בחרו פי 1 ליחס אמיתי. קובץ PNG שומר על שוליים רכים. קובצי GLB ו־STL כוללים בסיס מוצק.	ارتفاع التضاريس الافتراضي سبعة أضعاف. اختر 1× للنسب الحقيقية. تحتفظ صورة PNG بالحواف المتلاشية ويشمل نموذجا GLB وSTL قاعدة صلبة.	地形高度預設為 7 倍，選擇 1 倍即可還原實際比例。PNG 保留柔和邊緣，GLB 和 STL 包含實心底座。	地形の高さは初期設定で 7 倍です。実際の比率は 1 倍です。PNG では縁のぼかしを保ち、GLB と STL には台座が付きます。
+bounds	The region covers Israel, the West Bank, Gaza Strip, Golan Heights, western Jordan and nearby areas. Generalized boundaries imply no position on sovereignty or final status.	האזור כולל את ישראל, הגדה המערבית, רצועת עזה, רמת הגולן, מערב ירדן והסביבה. הגבולות סכמטיים ואינם מבטאים עמדה בנוגע לריבונות או להסדר הקבע.	تشمل المنطقة إسرائيل والضفة الغربية وقطاع غزة وهضبة الجولان وغرب الأردن ومناطق مجاورة. الحدود تقريبية ولا تعبّر عن موقف بشأن السيادة أو الوضع النهائي.	涵蓋以色列、約旦河西岸、加薩走廊、戈蘭高地、約旦西部與鄰近地區。簡化的界線不代表對主權或最終地位的立場。	イスラエル、ヨルダン川西岸、ガザ地区、ゴラン高原、ヨルダン西部と周辺地域を収録しています。境界は概略で、主権や最終的な地位についての立場を示すものではありません。
+source	Elevation from Mapzen Terrain Tiles (USGS SRTM). Spacing is about 625 m regionally and 400 m in cutouts. Colors use NASA GIBS MODIS Terra vegetation data from March 2022 and shaded relief.	גובה לפי Mapzen Terrain Tiles ‏(USGS SRTM). מרווח דגימה כ־625 מ׳ באזור וכ־400 מ׳ בחיתוכים. צבעים לפי נתוני צמחייה של NASA GIBS MODIS Terra ממרץ 2022 והצללת תבליט.	الارتفاعات من Mapzen Terrain Tiles ‏(USGS SRTM). تباعد العينات نحو 625 م للمنطقة و400 م للمقاطع. الألوان من بيانات الغطاء النباتي NASA GIBS MODIS Terra لشهر مارس 2022 مع تظليل التضاريس.	高程來自 Mapzen Terrain Tiles（USGS SRTM）。完整區域取樣間距約 625 公尺，裁切區約 400 公尺。色彩依據 NASA GIBS MODIS Terra 於 2022 年 3 月的植被資料與地形陰影。	標高は Mapzen Terrain Tiles（USGS SRTM）を使用。標本間隔は全域で約 625 m、切り抜きで約 400 m です。配色には 2022 年 3 月の NASA GIBS MODIS Terra 植生データと陰影を使用しています。
+credits	Geography	גאוגרפיה	الجغرافيا	地理資料	地理データ
+coordinates	Adapted place coordinates	עיבוד נתוני מיקום	إحداثيات الأماكن بتصرف	地點座標改編自	地名座標の加工元
+projection	Azimuthal equidistant projection	היטל אזימוטלי שווה מרחק	إسقاط سمتي متساوي المسافات	方位等距投影	正距方位図法

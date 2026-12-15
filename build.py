@@ -2,6 +2,7 @@
 
 import base64
 import json
+import csv
 from pathlib import Path
 import re
 import zipfile
@@ -26,6 +27,23 @@ def icon(match):
     return text(svg).replace("<svg", '<svg aria-hidden="true"')
 
 
+def translations(terrain):
+    def rows(name):
+        return list(csv.reader(text(SRC / name).splitlines(), delimiter="\t"))
+
+    languages, *names = rows("places.tsv")
+    header, *messages = rows("messages.tsv")
+    if header[1:] != languages or any(len(r) != len(header) for r in messages):
+        raise ValueError("Incomplete UI translations")
+    if any(len(r) != len(languages) for r in names):
+        raise ValueError("Incomplete place translations")
+    if {r[0] for r in names} != {r[0] for r in terrain["main"]["sites"]}:
+        raise ValueError("Place translations must match the regional map")
+    data = dict(languages=languages, places={r[0]: r for r in names},
+                messages={r[0]: r[1:] for r in messages})
+    return text(SRC / "language.js").replace("__TRANSLATIONS__", json.dumps(data, ensure_ascii=False))
+
+
 def assemble():
     terrain = {
         "main": json.loads(text(DATA / "grid512.json")),
@@ -33,6 +51,7 @@ def assemble():
         "country": json.loads(text(DATA / "country.json")),
     }
     script = text(SRC / "engine.js").replace("/*__STUDIO__*/", text(SRC / "export.js"))
+    script = script.replace("/*__LANGUAGE__*/", translations(terrain))
     texture = "data:image/jpeg;base64," + encoded(DATA / "regional-texture.jpg")
     html = text(SRC / "viewer.html")
     html = html.replace("__DATA__", json.dumps(terrain, separators=(",", ":")))

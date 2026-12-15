@@ -11,7 +11,7 @@ function studio(){
  q('.export').onclick=()=>{
   stop();busy=false;render();
   feedback.textContent='';
-  q('.description').textContent='The model uses '+state.ex+'× elevation '+'for the selected area ('+q('.coverage').selectedOptions[0].textContent+').'+' The image preserves the soft edges. The 3D files keep a solid base.';
+  q('.description').textContent=[q('.coverage').selectedOptions[0].textContent,tr('height')+' '+state.ex+'×'].join(' · ');
   dialogs[0].showModal();
  };
  q('.about').onclick=()=>dialogs[1].showModal();
@@ -26,22 +26,22 @@ function studio(){
  function choose(site){
   stop();closeSearch();setOpen(false);find.blur();state.coverage=0;
   const [name,x,y,z,kind]=site;
-  selected=name;find.value=name;clear.hidden=false;
+  selected=name;find.value=placeName(name);clear.hidden=false;
   // Place lookup highlights a result without translating the terrain.
   animate({zoom:1,dx:0,dy:0,yaw:0,tilt:Math.min(state.tilt,defaultTilt())},270);
  }
  const aliases={'Sea of Galilee':'Kinneret Lake Tiberias','Tel Aviv':'Tel Aviv Yafo Jaffa','Jerusalem':'Yerushalayim Al Quds','Beersheba':'Beer Sheva','Gaza Strip':'Palestine','West Bank':'Palestine','Amman':'Ammān','Acre':'Akko','As-Salt':'Salt','Karak':'Al Karak','Dead Sea':'Salt Sea Yam HaMelah','Jordan Valley':'Jordan River'};
- const clean=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
+ const clean=s=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u0591-\u05c7\u0640\u064b-\u065f]/gu,'').normalize('NFC').replace(/[^\p{L}\p{N}]/gu,'');
  function results(){
   const term=clean(find.value);
   const favorites=['Amman','Dead Sea','Jerusalem','Petra','Sea of Galilee','Tel Aviv','Aqaba'];
-  options=term?models[0].sites.filter(([n])=>clean(n+' '+(aliases[n]||'')).includes(term)).sort((a,b)=>Number(clean(b[0]).startsWith(term))-Number(clean(a[0]).startsWith(term))||a[0].localeCompare(b[0])).slice(0,8):favorites.map(n=>models[0].sites.find(x=>x[0]===n));
+  options=term?models[0].sites.filter(([n])=>[...places[n],aliases[n]||''].some(word=>clean(word).includes(term))).sort((a,b)=>Number(clean(placeName(b[0])).startsWith(term))-Number(clean(placeName(a[0])).startsWith(term))||placeName(a[0]).localeCompare(placeName(b[0]),languages[locale])).slice(0,8):favorites.map(n=>models[0].sites.find(x=>x[0]===n));
   cursor=-1;suggestions.replaceChildren();clear.hidden=!find.value;
   for(const [i,place] of options.entries()){
    const btn=document.createElement('button');btn.type='button';btn.id='match-'+i;btn.setAttribute('role','option');
-   btn.setAttribute('aria-selected','false');btn.textContent=place[0];btn.onclick=()=>choose(place);suggestions.appendChild(btn);
+   btn.setAttribute('aria-selected','false');btn.textContent=placeName(place[0]);btn.onclick=()=>choose(place);suggestions.appendChild(btn);
   }
-  if(!options.length){const p=document.createElement('p');p.textContent='No matching place on this map.';suggestions.append(p)}
+  if(!options.length){const p=document.createElement('p');p.textContent=tr('empty');suggestions.append(p)}
   suggestions.hidden=false;find.setAttribute('aria-expanded','true');find.removeAttribute('aria-activedescendant');
  }
  find.onfocus=()=>{find.select();results()};
@@ -69,7 +69,7 @@ function studio(){
  });
  const buttons=Array.from(root.querySelectorAll('[data-fmt]'));
  for(const btn of buttons)btn.onclick=async()=>{
-  buttons.forEach(b=>b.disabled=true);feedback.textContent='Preparing download…';
+  buttons.forEach(b=>b.disabled=true);feedback.textContent=tr('preparing');
   try{
    await new Promise(done=>setTimeout(done,28));
    const format=btn.dataset.fmt;
@@ -96,8 +96,8 @@ function studio(){
    const link=document.createElement('a');link.href=URL.createObjectURL(blob);
    link.download='Israel-3D'+(format==='html'?'':'-'+state.ex+'x'+(['-regional','-cutout','-israel'][state.coverage]))+'.'+format;
    document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
-   feedback.textContent='Download prepared · '+(blob.size/1048576).toFixed(1)+' MB';
-  }catch(error){feedback.textContent='Could not prepare the file. Try the export again.';console.error(error)}
+   feedback.textContent=tr('ready')+' · '+(blob.size/1048576).toFixed(1)+' MB';
+  }catch(error){feedback.textContent=tr('failed');console.error(error)}
   finally{buttons.forEach(b=>b.disabled=false)}
  };
 }

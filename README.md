@@ -6,6 +6,8 @@ Explore the terrain of Israel, the West Bank, the Gaza Strip, the Golan Heights,
 
 ## Controls
 
+Use the language menu next to **Export** to switch between English, עברית (Hebrew), العربية (Arabic), 繁體中文 (Traditional Chinese) and 日本語 (Japanese). The map remembers your choice in this browser. Search accepts place names in all five languages, including when offline.
+
 | Action | Mouse or touch | Keyboard |
 | --- | --- | --- |
 | Tilt | Drag up toward eye level or down toward an overhead view | Up and down arrows |
@@ -18,6 +20,8 @@ The compass restores north at the top. The camera stays outside the terrain at e
 Use **Export** to save a transparent PNG, textured GLB, printable STL or standalone HTML. The viewer and PNG have soft edges. GLB and STL files include a solid base.
 
 ## Development
+
+The interface strings are in `src/messages.tsv` and map names are in `src/places.tsv`. The build checks each language column and all regional place names.
 
 The published map is in `docs/`. Edit the template and rendering code in `src/`. The processed terrain meshes and texture are in `data/`.
 
