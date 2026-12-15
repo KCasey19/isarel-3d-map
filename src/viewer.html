@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Israel &amp; Jordan · 3D terrain map</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:"DM Sans";src:url(data:font/woff2;base64,__DM__) format("woff2");font-weight:100 1000;font-display:swap}
+@font-face{font-family:Fraunces;src:url(data:font/woff2;base64,__FRAUNCES__) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:#1d3934;font:15px "DM Sans",system-ui,sans-serif;background:#f4f4ed}
+#israel-relief{--background:#f6f6ef;--foreground:#1e3832;--muted-foreground:#53665a;--blue:#096b84;--green:#246556;--shadow:0 2px 4px #33381c06,0 8px 32px #33381c08;--rule:1px solid #34493124;--edge:clamp(22px,3.25vw,62px);position:relative;height:100vh;height:100dvh;min-height:550px;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at center,#fcfcf7 8%,#f5f5ef 62%,#eeefe9)}
+#israel-relief:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#65726028 .65px,transparent .98px) center/23px 23px;z-index:-1}
+button,input{font:inherit;color:inherit;accent-color:var(--green);cursor:pointer}
+button{background:none;border:0;display:inline-flex;align-items:center;justify-content:center;padding:0;gap:10px;font-weight:550;transition:background-color .15s}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible,.map-stage:focus-visible{outline:2px solid #b46934;outline-offset:3px}
+svg{width:19px;height:19px;stroke-width:1.8;flex-shrink:0}
+.map-stage{position:absolute;inset:0px 8% 32px max(240px,16.5%);isolation:isolate;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.map-stage.grabbing{cursor:grabbing}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.swatch{display:none}
+.loading{position:absolute;text-align:center;inset:48% 0 auto}
+header{position:absolute;inset:var(--edge) auto auto var(--edge);pointer-events:none}
+.kicker{font-weight:650;letter-spacing:.17em;text-transform:uppercase;color:#965331;font-size:11px;display:flex;align-items:center;gap:9px}
+.kicker svg{height:22px;width:22px}
+h1,h2,p{margin:0}
+h1,h2{font-family:Fraunces,serif;letter-spacing:-.045em;line-height:1.1;font-weight:470}
+h1{font-size:clamp(56px,5.4vw,86px);margin-top:6px}
+h2{font-size:32px;font-weight:480}
+.export{position:absolute;right:var(--edge);top:var(--edge);font-size:14px;letter-spacing:.01em;color:white;background:#1b5147;border-radius:100px;padding:0 21px;height:44px;box-shadow:var(--shadow)}
+.export:hover{background:#113f36}
+.map-tools{display:flex;flex-direction:column;align-items:center;gap:14px;position:absolute;right:var(--edge);top:50%;transform:translateY(-50%)}
+.compass{width:52px;height:76px;position:relative;display:flex;align-items:center;justify-content:center}
+.needle{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border:1px solid #2b433e44;border-radius:50%;position:relative}
+.needle i{position:absolute;top:-17px;width:1em;text-align:center;font-size:11px;font-weight:750;font-style:normal}
+.needle b,.needle b:before,.needle b:after{height:32px;width:11px;display:block}
+.needle b{position:relative;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:linear-gradient(#b44d26 0 50%,#a4ada5 50% 100%)}
+.needle b:after{content:"";width:50%;background:#15221a32}
+.zoom-stack,.reset{border:var(--rule);border-radius:40px;box-shadow:var(--shadow);background:#fffffcde;overflow:hidden}
+.map-tools button{width:44px;height:44px}
+.map-tools button:not(:disabled):hover,.close:hover,.choice:hover{background:#e6ede7}
+.zoom-stack{display:grid}
+.zoom-stack button+button{border-top:var(--rule)}
+.settings{position:absolute;left:var(--edge);bottom:calc(var(--edge) + 45px);width:223px;padding:20px 20px 17px;border-radius:18px;background:#fffffbbb;border:var(--rule);box-shadow:var(--shadow);font-size:14px;font-weight:500}
+.scale{display:flex;align-items:center;justify-content:space-between}
+.multiplier{font-variant-numeric:tabular-nums;font-weight:700;color:#1d6458}
+.rise{margin:13px 0 19px;display:block;appearance:none;background:transparent;width:100%;height:16px}
+.rise::-webkit-slider-runnable-track{height:4px;background:linear-gradient(to right,#2c6558 var(--pct),#dce1d9 var(--pct));border-radius:12px}
+.rise::-webkit-slider-thumb{appearance:none;background:#266457;height:15px;width:15px;border-radius:50%;margin-top:-5.5px;box-shadow:0 0 0 2px #fff}
+.rise::-moz-range-thumb{width:15px;height:15px;background:#266457;border:2px solid #fff;border-radius:50%}
+.rise::-moz-range-track{background:#dce1d9;height:4px}
+.rise::-moz-range-progress{background:#2c6558;height:4px}
+.checks{border-top:var(--rule);padding-top:14px;display:grid;gap:13px}
+.checks label{display:flex;justify-content:space-between;align-items:center;cursor:pointer;gap:10px}
+.checks input{appearance:none;margin:0;width:32px;height:19px;padding:3px;background:#ccd6cf;border-radius:50px}
+.checks input:checked{background:var(--green)}
+.checks input:before{content:"";display:block;background:white;border-radius:50%;width:13px;height:13px;transition:transform .15s}
+.checks input:checked:before{transform:translateX(13px)}
+footer{position:absolute;bottom:calc(var(--edge) * .7);left:var(--edge);right:var(--edge);font-size:13px;display:flex;gap:8px;align-items:center;justify-content:space-between;color:#53655c;pointer-events:none}
+.about{pointer-events:auto;gap:7px;min-height:34px}
+.about:hover{color:#111}
+.about svg,.hint svg{width:16px;height:16px}
+.hint,.hint span{display:flex;align-items:center;justify-content:center;gap:7px}
+.hint{gap:25px}
+.rule{display:grid;justify-items:center;font-size:12px;gap:6px;min-width:100px;font-weight:550}
+.bar{height:5px;border:solid currentColor;border-width:0 1.5px 1.5px}
+dialog{color:inherit;width:min(404px,calc(100% - 28px));padding:27px;background:#fffefa;border:var(--rule);border-radius:22px;box-shadow:0 14px 48px #26383420}
+dialog::backdrop{background:#192e263b;backdrop-filter:blur(4px)}
+.close{position:absolute;top:16px;right:16px;border-radius:50%;width:34px;height:34px}
+dialog p{font-size:14px;line-height:1.55;margin-top:13px;color:#495f57}
+dialog p strong{color:var(--foreground);font-weight:650}
+.choices{display:grid;gap:7px;margin-top:19px}
+.choice{width:100%;justify-content:flex-start;text-align:left;border:var(--rule);border-radius:13px;padding:14px;gap:13px}
+.choice div{display:grid;gap:4px}
+.choice strong{font-weight:640}
+.choice small{color:var(--muted-foreground);font-weight:400;font-size:13px}
+.choice svg{color:var(--green);width:21px;height:21px}
+.result{margin-top:10px;font-size:13px;line-height:1.4}
+dialog a{color:#165b4c}
+.touch-hint{display:none}
+#israel-relief{--edge:clamp(18px,2.4vw,42px);min-height:340px}
+.map-stage{inset:0;overflow:hidden}.map-stage canvas{transform-origin:0 0}
+.map-stage:focus-visible{outline-offset:-3px}
+.topbar{position:absolute;top:var(--edge);left:var(--edge);z-index:4;width:min(271px,22vw)}
+header{position:static;margin:0 0 19px 3px}
+h1{font-size:clamp(28px,2.5vw,42px);letter-spacing:-.05em}
+.input-wrap,.suggestions,.turn,.map-tools>button,.map-controls,.settings{background:#fffffcf5;border:var(--rule);box-shadow:var(--shadow)}
+.finder{position:relative}
+.input-wrap{height:49px;padding:0 15px;display:flex;align-items:center;gap:11px;border-radius:28px}
+.input-wrap:focus-within{box-shadow:0 0 0 2px #27695e}
+.find{width:100%;min-width:0;color:inherit;cursor:text;background:none;padding:0;outline:0!important;border:0;font-size:15px}
+.find::placeholder{color:#65776f}
+.clear-find{padding:7px;margin-right:-5px}
+.suggestions{position:absolute;left:0;right:0;top:calc(100% + 8px);border-radius:17px;max-height:min(310px,42dvh);overflow:auto;padding:5px;background:#fffffc}
+.suggestions button,.suggestions p{display:flex;justify-content:flex-start;text-align:left;padding:10px 13px;min-height:42px;font-size:14px;border-radius:12px;width:100%}
+.suggestions button:before{content:'';width:6px;height:6px;border-radius:100%;background:#49776b}
+.suggestions button[aria-selected=true],.suggestions button:hover{background:#e5efe9}
+.suggestions p{color:#5a695e;margin-top:0;font-size:13px}
+.settings{width:235px;padding:18px 19px;bottom:76px}
+.area{display:flex;align-items:center;justify-content:space-between;gap:5px;border-bottom:var(--rule);padding-bottom:15px;margin-bottom:14px}
+.coverage{width:119px;font:inherit;color:var(--green);background:transparent;border:0;text-align:right;cursor:pointer;outline-offset:3px;font-weight:640}
+.degrees{font-weight:700;color:#1d6458}
+.rise{margin:6px 0 10px;height:23px;touch-action:none}
+.map-tools{align-items:flex-end;right:var(--edge);gap:12px}
+.map-tools>button,.map-controls{border-radius:38px;font-size:14px;font-weight:650}
+.map-tools .reset{padding:0 13px;gap:7px;width:auto}
+.map-tools .reset svg{width:16px}
+.turn{display:flex;align-items:center;border-radius:40px;padding:2px}
+.map-tools .turn button{width:30px;height:44px;border-radius:22px}
+.map-tools .turn .north{width:42px}
+.needle{width:36px;height:36px;border:0}
+.needle i{top:-1px;font-size:9px}
+.needle b{height:25px;width:10px;top:3px}
+.zoom-stack button{width:44px}
+.zoom-stack,.map-tools>button{box-sizing:content-box}
+footer{bottom:20px}
+.hint,.rule,.about{background:#fafbf5db;backdrop-filter:blur(7px);border-radius:22px;padding:7px 13px}
+.rule{min-width:0;gap:3px}
+.map-controls{display:none;width:44px;height:44px}
+@media(max-width:1110px),(max-height:625px){
+ header{display:none}
+ .map-controls{display:flex;position:absolute;left:var(--edge);bottom:70px}
+ .settings{display:none;left:var(--edge);bottom:123px;z-index:3;max-height:calc(100dvh - 205px);overflow:auto}
+ .map-controls[aria-expanded=true]+.settings{display:block}
+ .topbar{width:min(315px,60vw)}
+ .find{font-size:16px}
+ .hint{font-size:12px;gap:12px}
+ .map-tools .reset{width:44px;padding:0}
+ .reset span,.about span{display:none}
+ .turn{background:#fffffcf5;flex-direction:column}
+ .map-tools .turn button{width:40px;height:35px}
+ .map-tools .turn .north{width:40px;height:40px}
+}
+@media(max-width:729px){
+ .export{padding:0;width:44px;height:44px}
+ .export span,.hint{display:none}
+ .topbar{width:min(340px,calc(100% - 96px))}
+ .input-wrap{height:44px}
+ .map-tools{bottom:16px;top:auto;transform:none;right:14px;left:14px;flex-direction:row;justify-content:flex-end;gap:6px;pointer-events:none}
+ .map-tools>*{pointer-events:auto}
+ .map-tools .turn{flex-direction:row;height:44px;padding:1px}
+ .map-tools .turn button{width:30px;height:40px}
+ .map-tools .turn .north{width:37px}
+ .zoom-stack{display:flex;flex-direction:row-reverse}
+ .zoom-stack button+button{border:0;border-right:var(--rule)}
+ .map-tools button,.map-tools .reset{width:40px;height:42px}
+ .map-controls{bottom:16px;left:14px;height:44px;width:44px}
+ .settings{bottom:72px;left:14px;max-height:calc(100dvh - 156px)}
+ .about{padding:6px;min-height:30px;width:30px}
+ footer{bottom:68px;left:14px;right:14px}
+ .rule{font-size:11px;padding:4px 10px}
+}
+@media(max-width:375px){
+ .map-tools{left:5px;right:6px;gap:4px}
+ .map-controls{left:6px;width:39px}
+ .map-tools .turn button{width:25px}
+ .map-tools .turn .north{width:31px}
+ .map-tools button,.map-tools .reset{width:36px}
+}
+@media(max-height:540px) and (min-width:730px){
+ .hint{display:none}
+ .map-tools{top:50%;transform:translateY(-50%);right:13px;gap:6px}
+ .turn{flex-direction:row}
+ .map-tools .turn button,.map-tools .turn .north{width:30px}
+ .settings{max-height:calc(100dvh - 160px);bottom:68px;left:77px}
+ .export{top:10px;right:10px;height:36px}
+ footer{bottom:6px}
+}
+@media(max-height:430px){
+ .settings{max-height:calc(100dvh - 130px)}
+}
+.map-controls[aria-expanded=true]~footer .about{visibility:hidden}
+@media(max-height:460px) and (min-width:730px){
+ .map-tools{gap:3px}
+ .map-tools .turn{height:35px}
+ .map-tools button,.map-tools .reset{height:36px}
+}
+.map-tools .bearing{width:44px;height:44px;flex-shrink:0}
+.bearing .needle{pointer-events:none}
+.bearing .needle i{font-size:10px;top:-1px;line-height:11px}
+.bearing .needle b{top:4px;height:21px}
+@media(max-width:729px){
+ .map-tools .bearing{position:absolute;right:calc(var(--edge) - 14px);bottom:calc(100dvh - var(--edge) - 113px)}
+}
+@media(max-width:375px){.map-tools .bearing{right:calc(var(--edge) - 6px)}}
+@media(max-height:510px) and (min-width:730px){.map-tools .bearing{height:36px}}
+button{touch-action:manipulation}
+button svg{pointer-events:none}
+.map-stage{overscroll-behavior:contain}
+.map-tools .eye{padding:0 14px;width:auto;gap:7px}
+.map-tools .eye svg{width:17px}
+.map-tools .eye[aria-pressed=true],.map-tools button.eye[aria-pressed=true]:not(:disabled):hover{background:#1b5147;color:white}
+@media(max-width:1110px){
+ .map-tools .eye{padding:0;width:44px}
+ .eye span{display:none}
+}
+@media(max-width:729px){
+ .map-tools .eye{width:auto;padding:0 12px}
+ .eye span{display:inline}
+}
+@media(max-width:365px){
+ .map-tools .eye{width:38px;padding:0}
+ .eye span{display:none}
+}
+</style>
+</head>
+<body>
+<main id="israel-relief" data-studio>
+ <div class="map-stage" role="img" tabindex="0" aria-label="3D terrain map of Israel and western Jordan. Drag up for an outside eye-level view, down for an overhead view, and sideways to rotate. Scroll to zoom at the pointer. Use arrow keys to tilt and turn, plus and minus to zoom, and Home to reset.">
+  <canvas class="paper"></canvas><canvas class="terrain"></canvas><canvas class="labels"></canvas>
+  <span class="swatch"></span><span class="loading" role="status">Loading terrain…</span>
+ </div>
+ <div class="topbar">
+  <header><div class="kicker">[[mountain]] Terrain map</div><h1>Israel &amp; Jordan</h1></header>
+  <div class="finder">
+   <div class="input-wrap">[[search]]<input class="find" placeholder="Highlight a place" type="text" autocomplete="off" maxlength="64" aria-label="Highlight a place on the map" aria-controls="matches" aria-expanded="false" role="combobox" aria-autocomplete="list">
+   <button class="clear-find" aria-label="Clear search" hidden>[[x]]</button></div>
+   <div id="matches" class="suggestions" role="listbox" hidden></div>
+  </div>
+ </div>
+ <button class="export" aria-haspopup="dialog" aria-label="Export map">[[download]] <span>Export</span></button>
+ <div class="map-tools">
+  <button type="button" class="bearing" title="Reset north" aria-label="Reset north"><span class="needle" aria-hidden="true"><i>N</i><b></b></span></button>
+  <button class="eye" type="button" title="Look toward the horizon" aria-label="Eye level" aria-pressed="false">[[eye]] <span>Eye level</span></button>
+  <button class="view-toggle" title="Switch between 2D and 3D">2D</button>
+  <div class="zoom-stack"><button class="more" aria-label="Zoom in" title="Zoom in">[[plus]]</button><button class="less" aria-label="Zoom out" title="Zoom out">[[minus]]</button></div>
+  <button class="reset" aria-label="Fit map" title="Fit the entire map">[[scan]] <span>Fit map</span></button>
+ </div>
+ <button class="map-controls" aria-label="Map settings" aria-expanded="false">[[sliders-horizontal]]</button>
+ <div class="settings">
+  <label class="area">Map area
+   <select class="coverage">
+    <option value="0">Full region</option>
+    <option value="1">Original cutout</option>
+    <option value="2">Israel only</option>
+   </select>
+  </label>
+  <label class="scale" for="tilt">Tilt <output class="degrees">44°</output></label>
+  <input id="tilt" class="rise tilt" type="range" value="44" min="0" max="90" step="1" aria-label="Map tilt">
+  <label class="scale" for="height">Terrain height <output class="multiplier">9×</output></label>
+  <input id="height" class="rise height" type="range" value="9" min="1" max="22" step="1" aria-label="Vertical exaggeration">
+  <div class="checks"><label>Place names<input class="places" type="checkbox" role="switch" checked></label></div>
+ </div>
+ <footer>
+  <button class="about" aria-haspopup="dialog" aria-label="Map details">[[info]] <span>Map details</span></button>
+  <div class="hint"><span>[[move-vertical]] Drag to tilt</span><span>[[move-horizontal]] Drag to rotate</span><span>[[mouse]] Scroll to zoom at cursor</span></div>
+  <div class="rule"><span class="distance"></span><div class="bar"></div></div>
+ </footer>
+ <dialog class="file">
+  <button class="close" aria-label="Close">[[x]]</button>
+  <h2>Export map</h2>
+  <p class="description"></p>
+  <div class="choices">
+   <button class="choice" data-fmt="glb">[[box]]<div><strong>3D model · GLB</strong><small>Textured relief for Blender and 3D viewers</small></div></button>
+   <button class="choice" data-fmt="stl">[[printer-3d]]<div><strong>3D print · STL</strong><small>Solid relief, 180 mm north to south</small></div></button>
+   <button class="choice" data-fmt="png">[[image]]<div><strong>Map image · PNG</strong><small>Current view with a transparent background</small></div></button>
+   <button class="choice" data-fmt="html">[[file-code]]<div><strong>Offline map · HTML</strong><small>Interactive viewer with all export options</small></div></button>
+  </div>
+  <div class="result" aria-live="polite"></div>
+ </dialog>
+ <dialog class="info">
+  <button class="close" aria-label="Close">[[x]]</button>
+  <h2>Map details</h2>
+  <p>Drag up to lower the view, down to look from above and sideways to rotate. Scroll to zoom at your cursor or pinch to zoom between your fingers. The + and − buttons zoom around the middle of the view. Tap the compass to turn north.</p>
+  <p><strong>Eye level</strong> sets the tilt to 90°. The camera stays outside the map as you rotate around it. At low angles, labels fade and perspective makes the distance scale vary across the view.</p>
+  <p><strong>Highlight a place</strong> marks a result in the regional overview. Fit map restores the initial zoom and tilt with north at the top.</p>
+  <p><strong>Terrain height</strong> starts at 9× to show elevation changes. Choose 1× for true proportions. The edge fade applies to the viewer and PNG. The GLB and STL files include a solid base.</p>
+  <p><strong>Full region</strong> spans Israel, the West Bank, Gaza Strip, Golan Heights, western Jordan and parts of neighboring countries. The original cutout and Israel-only view remain available under Map area. Natural Earth boundaries are generalized and imply no position on sovereignty or final status.</p>
+  <p><strong>Elevation</strong> from Mapzen Terrain Tiles using USGS SRTM data. Model spacing is about 625 m across the region and 400 m on the cutouts. Colors use NASA GIBS MODIS Terra vegetation data for March 2022, shaded relief and stylized water.</p>
+  <p><strong>Geography</strong> from <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> at 1:10 million. Place coordinates adapted from <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Projection is azimuthal equidistant, centered at 31.45° N, 35° E.</p>
+ </dialog>
+ <div class="terrain-source" hidden>__DATA__</div>
+ <div class="terrain-texture" hidden>__IMAGE__</div>
+</main>
+<script>
+__ENGINE__
+</script>
+<!-- __LICENSES__ -->
+</body>
+</html>

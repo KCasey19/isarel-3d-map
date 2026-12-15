@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.jpg binary
+*.zip binary
+docs/index.html linguist-generated=true
+data/*.json linguist-generated=true
