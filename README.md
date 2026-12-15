@@ -29,7 +29,11 @@ npm run build
 npm start
 ```
 
-Visit [localhost on port 3000](http://127.0.0.1:3000/). GitHub Pages serves the `docs/` directory on `main`. Commit the rebuilt HTML and ZIP with any source changes.
+Visit [localhost on port 3000](http://127.0.0.1:3000/). Commit the rebuilt HTML and ZIP with any source changes on `main`.
+
+## GitHub Pages
+
+GitHub Pages serves the root of the `gh-pages` branch. To publish an update, copy the contents of `docs/` from the tested commit to the root of `gh-pages`, including `.nojekyll`, then commit and push that branch. Changes to `main` alone do not redeploy the site.
 
 ## Map data and attribution
 
