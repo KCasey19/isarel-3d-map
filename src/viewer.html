@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Israel &amp; Jordan · 3D terrain map</title>
+<link rel="canonical" href="https://kcasey19.github.io/isarel-3d-map/">
 <link rel="icon" href="data:,">
 <style>
 @font-face{font-family:"DM Sans";src:url(data:font/woff2;base64,__DM__) format("woff2");font-weight:100 1000;font-display:swap}
@@ -240,8 +241,8 @@ button svg{pointer-events:none}
   </label>
   <label class="scale" for="tilt">Tilt <output class="degrees">44°</output></label>
   <input id="tilt" class="rise tilt" type="range" value="44" min="0" max="90" step="1" aria-label="Map tilt">
-  <label class="scale" for="height">Terrain height <output class="multiplier">9×</output></label>
-  <input id="height" class="rise height" type="range" value="9" min="1" max="22" step="1" aria-label="Vertical exaggeration">
+  <label class="scale" for="height">Terrain height <output class="multiplier">7×</output></label>
+  <input id="height" class="rise height" type="range" value="7" min="1" max="22" step="1" aria-label="Vertical exaggeration">
   <div class="checks"><label>Place names<input class="places" type="checkbox" role="switch" checked></label></div>
  </div>
  <footer>
@@ -267,7 +268,7 @@ button svg{pointer-events:none}
   <p>Drag up to lower the view, down to look from above and sideways to rotate. Scroll to zoom at your cursor or pinch to zoom between your fingers. The + and − buttons zoom around the middle of the view. Tap the compass to turn north.</p>
   <p><strong>Eye level</strong> sets the tilt to 90°. The camera stays outside the map as you rotate around it. At low angles, labels fade and perspective makes the distance scale vary across the view.</p>
   <p><strong>Highlight a place</strong> marks a result in the regional overview. Fit map restores the initial zoom and tilt with north at the top.</p>
-  <p><strong>Terrain height</strong> starts at 9× to emphasize elevation changes. Choose 1× for true proportions. The edge fade applies to the viewer and PNG. The GLB and STL files include a solid base.</p>
+  <p><strong>Terrain height</strong> starts at 7× to emphasize elevation changes. Choose 1× for true proportions. The edge fade applies to the viewer and PNG. The GLB and STL files include a solid base.</p>
   <p><strong>Full region</strong> spans Israel, the West Bank, Gaza Strip, Golan Heights, western Jordan and parts of neighboring countries. The original cutout and Israel-only view remain available under Map area. Natural Earth boundaries are generalized and imply no position on sovereignty or final status.</p>
   <p><strong>Elevation</strong> from Mapzen Terrain Tiles using USGS SRTM data. Model spacing is about 625 m across the region and 400 m on the cutouts. Colors use NASA GIBS MODIS Terra vegetation data for March 2022, shaded relief and stylized water.</p>
   <p><strong>Geography</strong> from <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> at 1:10 million. Place coordinates adapted from <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Projection is azimuthal equidistant, centered at 31.45° N, 35° E.</p>

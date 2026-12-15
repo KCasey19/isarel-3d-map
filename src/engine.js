@@ -310,7 +310,7 @@ function raster(canvas){
 }
 const pointers=new Map(),small=()=>stage.clientWidth<560;
 const defaultTilt=()=>small()?27:embedded?38:44;
-const initial=()=>({tilt:defaultTilt(),zoom:1,yaw:0,dx:0,dy:0,ex:9,labels:true,coverage:0});
+const initial=()=>({tilt:defaultTilt(),zoom:1,yaw:0,dx:0,dy:0,ex:7,labels:true,coverage:0});
 let state=initial(),active,models,levels,drawMap,canvas=ground,scheduled=0,last,restoreTimer,soft=false,anim=0,settling=0,busy=false,selected='',previousTilt=defaultTilt(),colors;
 const wrap=deg=>((deg+180)%360+360)%360-180;
 let orbit=null;
