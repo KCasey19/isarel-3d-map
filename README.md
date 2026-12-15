@@ -1,6 +1,6 @@
-# Israel and western Jordan in 3D
+# Israel in 3D
 
-[Open the live map](https://kcasey19.github.io/isarel-3d-map/) · [Download for offline use](https://kcasey19.github.io/isarel-3d-map/Israel-3D.zip)
+[Live map](https://kcasey19.github.io/isarel-3d-map/) · [Download for offline use](https://kcasey19.github.io/isarel-3d-map/Israel-3D.zip)
 
 Explore the terrain of Israel, the West Bank, the Gaza Strip, the Golan Heights, western Jordan and parts of neighboring countries. The map includes the elevation grid, shaded terrain, place names, fonts and icons. Once downloaded, it works offline. Unzip the archive and open `index.html` in a recent browser.
 
