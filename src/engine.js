@@ -1,9 +1,8 @@
 (() => {
 'use strict';
-const VERTICAL_SCALE=1;
 const root=document.getElementById("israel-relief");
 const q=selector=>root.querySelector(selector);
-const stage=q('.map-stage'), ground=q('.terrain'), paper=q('.paper'), overlay=q('.labels');
+const stage=q('.map-stage'), ground=q('.terrain'), paper=q('.paper'), overlay=q('.labels'), altitude=q('.height'), factor=q('.multiplier');
 const embedded=!root.hasAttribute('data-studio');
 const pi=Math.PI, clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), abs=Math.abs;
 const payload=JSON.parse(q('.terrain-source').textContent);
@@ -311,13 +310,13 @@ function raster(canvas){
 }
 const pointers=new Map(),small=()=>stage.clientWidth<560;
 const defaultTilt=()=>small()?27:embedded?38:44;
-const initial=()=>({tilt:defaultTilt(),zoom:1,yaw:0,dx:0,dy:0,labels:true,coverage:0});
+const initial=()=>({tilt:defaultTilt(),zoom:1,yaw:0,dx:0,dy:0,ex:1,labels:true,coverage:0});
 let state=initial(),active,models,levels,drawMap,canvas=ground,scheduled=0,last,restoreTimer,soft=false,anim=0,settling=0,busy=false,selected='',previousTilt=defaultTilt(),colors;
 const wrap=deg=>((deg+180)%360+360)%360-180;
 let orbit=null;
 function frame(){
  const w=stage.clientWidth,h=stage.clientHeight,tilt=state.tilt;
- const u=Math.cos(tilt*pi/180),d=Math.sin(tilt*pi/180),ex=VERTICAL_SCALE,base=8+.46*ex;
+ const u=Math.cos(tilt*pi/180),d=Math.sin(tilt*pi/180),ex=state.ex,base=8+.46*ex;
  const yaw=state.yaw,ca=Math.cos(yaw*pi/180),sa=Math.sin(yaw*pi/180);
  const full=!state.coverage,portrait=!embedded&&w<730;
  const top=embedded?10:portrait?74:w<1110?80:23;
@@ -554,6 +553,7 @@ function render(){
   const title=state.coverage?'Israel':'Israel & Jordan';
   if(q('h1').textContent!==title)q('h1').textContent=title;
   q('.coverage').value=state.coverage;
+  altitude.style.setProperty('--pct',(state.ex-1)*100/21+'%');
  }
  q('.tilt').value=Math.round(state.tilt);
  q('.degrees').textContent=Math.round(state.tilt)+'°';
@@ -562,6 +562,8 @@ function render(){
  q('.view-toggle').textContent=state.tilt<.01?'3D':'2D';
  q('.view-toggle').setAttribute('aria-label',state.tilt<.01?'Switch to 3D':'Switch to 2D');
  q('.places').checked=state.labels;
+ if(altitude){altitude.value=state.ex;factor.textContent=state.ex+'×';
+ altitude.setAttribute('aria-valuetext',state.ex===1?'True scale':state.ex+' times')}
  q('.less').disabled=state.zoom<=.7;q('.more').disabled=state.zoom>=12;
  annotate(t,dp);
 }
@@ -569,7 +571,7 @@ function refresh(){if(!scheduled)scheduled=requestAnimationFrame(render)}
 function save(){
  if(!embedded||!window.openai?.setWidgetState)return;
  clearTimeout(restoreTimer);
- restoreTimer=setTimeout(()=>{window.openai.setWidgetState({modelContent:{verticalExaggeration:VERTICAL_SCALE,labels:state.labels},privateContent:{regionView:4,...state}}).catch(()=>{})},240);
+ restoreTimer=setTimeout(()=>{window.openai.setWidgetState({modelContent:{verticalExaggeration:state.ex,labels:state.labels},privateContent:{regionView:4,...state}}).catch(()=>{})},240);
 }
 function updateTheme(){
  colors=palette();fontFamily=getComputedStyle(root).fontFamily;baseSize=parseFloat(getComputedStyle(root).fontSize)||14;
@@ -577,7 +579,8 @@ function updateTheme(){
 }
 function applyState(raw){
  const v=raw?.privateContent;if(v?.regionView!==4)return;orbit=null;
- for(const name of ['tilt','zoom','yaw','dx','dy'])if(Number.isFinite(v[name]))state[name]=v[name];
+ for(const name of ['ex','tilt','zoom','yaw','dx','dy'])if(Number.isFinite(v[name]))state[name]=v[name];
+ state.ex=clamp(Math.round(state.ex),1,22);
  if(typeof v.labels==='boolean')state.labels=v.labels;
  constrain();refresh();
 }
@@ -642,6 +645,7 @@ function spread(){
  return !b?0:Math.hypot(a.x-b.x,a.y-b.y);
 }
 function connect(){
+ if(altitude)altitude.oninput=()=>{state.ex=+altitude.value;live()};
  q('.places').onchange=e=>{state.labels=e.target.checked;refresh();save()};
  q('.more').onclick=()=>increment(1.6);
  q('.less').onclick=()=>increment(1/1.6);

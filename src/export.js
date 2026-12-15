@@ -11,7 +11,7 @@ function studio(){
  q('.export').onclick=()=>{
   stop();busy=false;render();
   feedback.textContent='';
-  q('.description').textContent='The model uses '+VERTICAL_SCALE+'× elevation '+'for the selected area ('+q('.coverage').selectedOptions[0].textContent+').'+' The image preserves the soft edges. The 3D files keep a solid base.';
+  q('.description').textContent='The model uses '+state.ex+'× elevation '+'for the selected area ('+q('.coverage').selectedOptions[0].textContent+').'+' The image preserves the soft edges. The 3D files keep a solid base.';
   dialogs[0].showModal();
  };
  q('.about').onclick=()=>dialogs[1].showModal();
@@ -94,7 +94,7 @@ function studio(){
    }else blob=format==='glb'?glb(active,last):stl(active,last);
    if(!blob||!blob.size)throw Error('Export is empty');
    const link=document.createElement('a');link.href=URL.createObjectURL(blob);
-   link.download='Israel-3D'+(format==='html'?'':'-'+VERTICAL_SCALE+'x'+(['-regional','-cutout','-israel'][state.coverage]))+'.'+format;
+   link.download='Israel-3D'+(format==='html'?'':'-'+state.ex+'x'+(['-regional','-cutout','-israel'][state.coverage]))+'.'+format;
    document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
    feedback.textContent='Download prepared · '+(blob.size/1048576).toFixed(1)+' MB';
   }catch(error){feedback.textContent='Could not prepare the file. Try the export again.';console.error(error)}
