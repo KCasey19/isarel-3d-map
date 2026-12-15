@@ -46,6 +46,7 @@ h2{font-size:32px;font-weight:480}
 .zoom-stack button+button{border-top:var(--rule)}
 .settings{position:absolute;left:var(--edge);bottom:calc(var(--edge) + 45px);width:223px;padding:20px 20px 17px;border-radius:18px;background:#fffffbbb;border:var(--rule);box-shadow:var(--shadow);font-size:14px;font-weight:500}
 .scale{display:flex;align-items:center;justify-content:space-between}
+.multiplier{font-variant-numeric:tabular-nums;font-weight:700;color:#1d6458}
 .rise{margin:13px 0 19px;display:block;appearance:none;background:transparent;width:100%;height:16px}
 .rise::-webkit-slider-runnable-track{height:4px;background:linear-gradient(to right,#2c6558 var(--pct),#dce1d9 var(--pct));border-radius:12px}
 .rise::-webkit-slider-thumb{appearance:none;background:#266457;height:15px;width:15px;border-radius:50%;margin-top:-5.5px;box-shadow:0 0 0 2px #fff}
@@ -391,6 +392,8 @@ button svg{pointer-events:none}
   </label>
   <label class="scale" for="tilt">Tilt <output class="degrees">44°</output></label>
   <input id="tilt" class="rise tilt" type="range" value="44" min="0" max="90" step="1" aria-label="Map tilt">
+  <label class="scale" for="height">Terrain height <output class="multiplier">1×</output></label>
+  <input id="height" class="rise height" type="range" value="1" min="1" max="22" step="1" aria-label="Vertical exaggeration">
   <div class="checks"><label>Place names<input class="places" type="checkbox" role="switch" checked></label></div>
  </div>
  <footer>
@@ -588,7 +591,7 @@ button svg{pointer-events:none}
   <p>Drag up to lower the view, down to look from above and sideways to rotate. Scroll to zoom at your cursor or pinch to zoom between your fingers. The + and − buttons zoom around the middle of the view. Tap the compass to turn north.</p>
   <p><strong>Eye level</strong> sets the tilt to 90°. The camera stays outside the map as you rotate around it. At low angles, labels fade and perspective makes the distance scale vary across the view.</p>
   <p><strong>Highlight a place</strong> marks a result in the regional overview. Fit map restores the initial zoom and tilt with north at the top.</p>
-  <p>The map and exports use true terrain proportions (1×). The edge fade applies to the viewer and PNG. The GLB and STL files include a solid base.</p>
+  <p><strong>Terrain height</strong> starts at 1× for true proportions. Increase it to emphasize elevation changes. The edge fade applies to the viewer and PNG. The GLB and STL files include a solid base.</p>
   <p><strong>Full region</strong> spans Israel, the West Bank, Gaza Strip, Golan Heights, western Jordan and parts of neighboring countries. The original cutout and Israel-only view remain available under Map area. Natural Earth boundaries are generalized and imply no position on sovereignty or final status.</p>
   <p><strong>Elevation</strong> from Mapzen Terrain Tiles using USGS SRTM data. Model spacing is about 625 m across the region and 400 m on the cutouts. Colors use NASA GIBS MODIS Terra vegetation data for March 2022, shaded relief and stylized water.</p>
   <p><strong>Geography</strong> from <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> at 1:10 million. Place coordinates adapted from <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Projection is azimuthal equidistant, centered at 31.45° N, 35° E.</p>
@@ -599,10 +602,9 @@ button svg{pointer-events:none}
 <script>
 (() => {
 'use strict';
-const VERTICAL_SCALE=1;
 const root=document.getElementById("israel-relief");
 const q=selector=>root.querySelector(selector);
-const stage=q('.map-stage'), ground=q('.terrain'), paper=q('.paper'), overlay=q('.labels');
+const stage=q('.map-stage'), ground=q('.terrain'), paper=q('.paper'), overlay=q('.labels'), altitude=q('.height'), factor=q('.multiplier');
 const embedded=!root.hasAttribute('data-studio');
 const pi=Math.PI, clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), abs=Math.abs;
 const payload=JSON.parse(q('.terrain-source').textContent);
@@ -910,13 +912,13 @@ function raster(canvas){
 }
 const pointers=new Map(),small=()=>stage.clientWidth<560;
 const defaultTilt=()=>small()?27:embedded?38:44;
-const initial=()=>({tilt:defaultTilt(),zoom:1,yaw:0,dx:0,dy:0,labels:true,coverage:0});
+const initial=()=>({tilt:defaultTilt(),zoom:1,yaw:0,dx:0,dy:0,ex:1,labels:true,coverage:0});
 let state=initial(),active,models,levels,drawMap,canvas=ground,scheduled=0,last,restoreTimer,soft=false,anim=0,settling=0,busy=false,selected='',previousTilt=defaultTilt(),colors;
 const wrap=deg=>((deg+180)%360+360)%360-180;
 let orbit=null;
 function frame(){
  const w=stage.clientWidth,h=stage.clientHeight,tilt=state.tilt;
- const u=Math.cos(tilt*pi/180),d=Math.sin(tilt*pi/180),ex=VERTICAL_SCALE,base=8+.46*ex;
+ const u=Math.cos(tilt*pi/180),d=Math.sin(tilt*pi/180),ex=state.ex,base=8+.46*ex;
  const yaw=state.yaw,ca=Math.cos(yaw*pi/180),sa=Math.sin(yaw*pi/180);
  const full=!state.coverage,portrait=!embedded&&w<730;
  const top=embedded?10:portrait?74:w<1110?80:23;
@@ -1153,6 +1155,7 @@ function render(){
   const title=state.coverage?'Israel':'Israel & Jordan';
   if(q('h1').textContent!==title)q('h1').textContent=title;
   q('.coverage').value=state.coverage;
+  altitude.style.setProperty('--pct',(state.ex-1)*100/21+'%');
  }
  q('.tilt').value=Math.round(state.tilt);
  q('.degrees').textContent=Math.round(state.tilt)+'°';
@@ -1161,6 +1164,8 @@ function render(){
  q('.view-toggle').textContent=state.tilt<.01?'3D':'2D';
  q('.view-toggle').setAttribute('aria-label',state.tilt<.01?'Switch to 3D':'Switch to 2D');
  q('.places').checked=state.labels;
+ if(altitude){altitude.value=state.ex;factor.textContent=state.ex+'×';
+ altitude.setAttribute('aria-valuetext',state.ex===1?'True scale':state.ex+' times')}
  q('.less').disabled=state.zoom<=.7;q('.more').disabled=state.zoom>=12;
  annotate(t,dp);
 }
@@ -1168,7 +1173,7 @@ function refresh(){if(!scheduled)scheduled=requestAnimationFrame(render)}
 function save(){
  if(!embedded||!window.openai?.setWidgetState)return;
  clearTimeout(restoreTimer);
- restoreTimer=setTimeout(()=>{window.openai.setWidgetState({modelContent:{verticalExaggeration:VERTICAL_SCALE,labels:state.labels},privateContent:{regionView:4,...state}}).catch(()=>{})},240);
+ restoreTimer=setTimeout(()=>{window.openai.setWidgetState({modelContent:{verticalExaggeration:state.ex,labels:state.labels},privateContent:{regionView:4,...state}}).catch(()=>{})},240);
 }
 function updateTheme(){
  colors=palette();fontFamily=getComputedStyle(root).fontFamily;baseSize=parseFloat(getComputedStyle(root).fontSize)||14;
@@ -1176,7 +1181,8 @@ function updateTheme(){
 }
 function applyState(raw){
  const v=raw?.privateContent;if(v?.regionView!==4)return;orbit=null;
- for(const name of ['tilt','zoom','yaw','dx','dy'])if(Number.isFinite(v[name]))state[name]=v[name];
+ for(const name of ['ex','tilt','zoom','yaw','dx','dy'])if(Number.isFinite(v[name]))state[name]=v[name];
+ state.ex=clamp(Math.round(state.ex),1,22);
  if(typeof v.labels==='boolean')state.labels=v.labels;
  constrain();refresh();
 }
@@ -1241,6 +1247,7 @@ function spread(){
  return !b?0:Math.hypot(a.x-b.x,a.y-b.y);
 }
 function connect(){
+ if(altitude)altitude.oninput=()=>{state.ex=+altitude.value;live()};
  q('.places').onchange=e=>{state.labels=e.target.checked;refresh();save()};
  q('.more').onclick=()=>increment(1.6);
  q('.less').onclick=()=>increment(1/1.6);
@@ -1363,7 +1370,7 @@ function studio(){
  q('.export').onclick=()=>{
   stop();busy=false;render();
   feedback.textContent='';
-  q('.description').textContent='The model uses '+VERTICAL_SCALE+'× elevation '+'for the selected area ('+q('.coverage').selectedOptions[0].textContent+').'+' The image preserves the soft edges. The 3D files keep a solid base.';
+  q('.description').textContent='The model uses '+state.ex+'× elevation '+'for the selected area ('+q('.coverage').selectedOptions[0].textContent+').'+' The image preserves the soft edges. The 3D files keep a solid base.';
   dialogs[0].showModal();
  };
  q('.about').onclick=()=>dialogs[1].showModal();
@@ -1446,7 +1453,7 @@ function studio(){
    }else blob=format==='glb'?glb(active,last):stl(active,last);
    if(!blob||!blob.size)throw Error('Export is empty');
    const link=document.createElement('a');link.href=URL.createObjectURL(blob);
-   link.download='Israel-3D'+(format==='html'?'':'-'+VERTICAL_SCALE+'x'+(['-regional','-cutout','-israel'][state.coverage]))+'.'+format;
+   link.download='Israel-3D'+(format==='html'?'':'-'+state.ex+'x'+(['-regional','-cutout','-israel'][state.coverage]))+'.'+format;
    document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
    feedback.textContent='Download prepared · '+(blob.size/1048576).toFixed(1)+' MB';
   }catch(error){feedback.textContent='Could not prepare the file. Try the export again.';console.error(error)}
